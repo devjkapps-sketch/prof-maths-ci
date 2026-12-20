@@ -156,6 +156,19 @@ function generer(t, lecons) {
   location.hash = '#/resultat';
 }
 
+/* Relances proposées après le premier document, selon la tâche */
+const SUITES = {
+  fiche: ['Fais-moi la séance suivante de la même leçon.', 'Propose une autre situation d\'apprentissage pour cette séance.'],
+  situation: ['Développe la situation n° 1 en fiche de séance complète.', 'Rends la situation n° 2 plus simple pour mes élèves.'],
+  exercices: ['Rends l\'exercice 2 plus facile pour les élèves en difficulté.', 'Donne-moi 3 autres exercices du même niveau.'],
+  evaluation: ['Fais un deuxième sujet de même difficulté pour l\'autre groupe.', 'Rends le sujet un peu plus facile, avec le même barème.'],
+  bepc: ['Fais un deuxième sujet type BEPC sur d\'autres leçons.', 'Fais une fiche de révision des méthodes utilisées dans ce sujet.'],
+  remediation: ['Propose 5 exercices de plus pour s\'entraîner à la maison.', 'Fais une petite évaluation pour vérifier que la difficulté est surmontée.'],
+};
+function suiteIA(id) {
+  return ['Mets ce document dans un fichier Word.', 'Vérifie tous les calculs et la cohérence des données, puis corrige les erreurs.', ...(SUITES[id] || [])];
+}
+
 /* ---------- Résultat ---------- */
 function pageResultat() {
   const d = etat.dernier && { ...etat.dernier, tache: TACHES.find(x => x.id === etat.dernier.tacheId) };
@@ -174,12 +187,7 @@ function pageResultat() {
     ${boutons}
     <button class="btn secondaire" id="copier">Copier seulement</button>
     <h2>Ensuite, tu peux demander à l'IA</h2>
-    <div class="astuces"><ul>
-      <li>« Mets ce document dans un fichier Word. »</li>
-      <li>« Vérifie tous les calculs et corrige les erreurs. »</li>
-      <li>« Rends l'exercice 2 plus facile pour les élèves en difficulté. »</li>
-      <li>« Fais-moi la séance suivante de la même leçon. »</li>
-    </ul></div>
+    <div class="astuces"><ul>${suiteIA(d.tache.id).map(x => `<li>« ${esc(x)} »</li>`).join('')}</ul></div>
     <h2>Le résultat était-il utilisable ?</h2>
     <div class="avis">
       <button class="btn secondaire" data-avis="oui">👍 Oui</button>
