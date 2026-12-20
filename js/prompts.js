@@ -40,12 +40,12 @@ function blocInterdits(lecons) {
 function regles(classe) {
   return [
     'RÈGLES',
-    '1. Reste strictement dans les habiletés et contenus du programme ci-dessus. Rien hors programme. Avant de rédiger, relève dans le guide ce qui « n\'est pas au programme », « ne sera pas traité » ou « n\'est pas exigé », et vérifie qu\'aucune partie de ton document ne l\'enfreint.',
+    '1. Reste strictement dans les habiletés et contenus du programme ci-dessus. Rien hors programme. Avant de rédiger, relève dans le guide ce qui « n\'est pas au programme », « ne sera pas traité » ou « n\'est pas exigé », et vérifie qu\'aucune partie de ton document ne l\'enfreint. Fais cette vérification pour toi : ne l\'écris pas dans le document.',
     `2. Contexte ivoirien réaliste (prénoms, villes, francs CFA, marché, vie scolaire), adapté à des élèves de ${NOM_CLASSE[classe]}.`,
-    '3. Vérifie chaque calcul et chaque réponse avant de l\'écrire. Choisis des données qui donnent des résultats simples.',
+    '3. Vérifie chaque calcul, chaque réponse et le sens de chaque question avant de l\'écrire. Choisis des données réalistes qui donnent des résultats simples.',
     '4. Écris les mathématiques sans LaTeX, lisibles une fois copiées dans Word : 3/4, x², √2, ≤, π, AB = 5 cm.',
     '5. Ne me pose pas de questions. Si une information manque, fais un choix raisonnable et signale-le en une ligne à la fin.',
-    '6. Français simple et clair. Pas d\'introduction : donne directement le document, prêt à l\'emploi.',
+    '6. Français simple et clair. Pas d\'introduction ni de commentaire : donne directement le document, prêt à l\'emploi.',
   ].join('\n');
 }
 

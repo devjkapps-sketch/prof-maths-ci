@@ -1,6 +1,6 @@
 /* Prof Maths CI — logique de l'application (sans framework). */
 
-// Numéro WhatsApp qui reçoit les avis (format international sans « + », ex. 2250700000000).
+// Numéro WhatsApp qui reçoit les avis (format international sans « + », ex. 2250700000000).
 // Vide : WhatsApp demande à l'utilisateur de choisir un contact.
 const WHATSAPP_NUMERO = '2250788544370';
 
@@ -19,7 +19,7 @@ const etat = {
   profil: lire('profil', null),
   classe: lire('classe', '6'),
   ia: lire('ia', 'claude'),
-  dernier: null, // { tache, classe, lecons, prompt }
+  dernier: lire('dernier', null), // { tacheId, classe, lecons, prompt } : gardé si Android recharge la page
 };
 
 function lire(cle, defaut) {
@@ -146,19 +146,20 @@ function generer(t, lecons) {
   for (const c of t.champs) {
     const el = $('#c-' + c.id);
     v[c.id] = el.value.trim();
-    if (c.requis && !v[c.id]) { err.textContent = `Remplis le champ « ${c.label} ».`; err.hidden = false; el.focus(); return; }
+    if (c.requis && !v[c.id]) { err.textContent = `Remplis le champ « ${c.label} ».`; err.hidden = false; el.focus(); return; }
     if (c.type !== 'text') ecrire(`champ.${t.id}.${c.id}`, v[c.id]);
   }
   const ctx = { profil: profil(), classe: etat.classe, lecon: choisies[0], lecons: choisies };
   const prompt = t.build(ctx, v);
-  etat.dernier = { tache: t, classe: etat.classe, lecons: choisies, prompt };
+  etat.dernier = { tacheId: t.id, classe: etat.classe, lecons: choisies, prompt };
+  ecrire('dernier', etat.dernier);
   location.hash = '#/resultat';
 }
 
 /* ---------- Résultat ---------- */
 function pageResultat() {
-  const d = etat.dernier;
-  if (!d) { location.hash = '#/'; return; }
+  const d = etat.dernier && { ...etat.dernier, tache: TACHES.find(x => x.id === etat.dernier.tacheId) };
+  if (!d || !d.tache) { location.hash = '#/'; return; }
   const titres = d.lecons.length > 3 ? `${d.lecons.length} leçons` : d.lecons.map(l => esc(l.titre)).join(', ');
   const boutons = [...IAS].sort((a, b) => (b.id === etat.ia) - (a.id === etat.ia)).map(ia => `
     <button class="btn ia ${ia.id === etat.ia ? 'prefere' : ''}" data-ia="${ia.id}">Copier et ouvrir ${ia.nom}</button>`).join('');
@@ -174,10 +175,10 @@ function pageResultat() {
     <button class="btn secondaire" id="copier">Copier seulement</button>
     <h2>Ensuite, tu peux demander à l'IA</h2>
     <div class="astuces"><ul>
-      <li>« Mets ce document dans un fichier Word. »</li>
-      <li>« Vérifie tous les calculs et corrige les erreurs. »</li>
-      <li>« Rends l'exercice 2 plus facile pour les élèves en difficulté. »</li>
-      <li>« Fais-moi la séance suivante de la même leçon. »</li>
+      <li>« Mets ce document dans un fichier Word. »</li>
+      <li>« Vérifie tous les calculs et corrige les erreurs. »</li>
+      <li>« Rends l'exercice 2 plus facile pour les élèves en difficulté. »</li>
+      <li>« Fais-moi la séance suivante de la même leçon. »</li>
     </ul></div>
     <h2>Le résultat était-il utilisable ?</h2>
     <div class="avis">
@@ -193,11 +194,11 @@ function pageResultat() {
     const ia = IAS.find(x => x.id === b.dataset.ia);
     etat.ia = ia.id; ecrire('ia', ia.id);
     const ok = await copier(d.prompt);
-    toast(ok ? `Copié ! Dans ${ia.nom} : appui long → Coller → Envoyer.` : 'Copie impossible : ouvre « Voir la demande complète » et copie le texte.', 6000);
+    toast(ok ? `Copié ! Dans ${ia.nom} : appui long → Coller → Envoyer.` : 'Copie impossible : ouvre « Voir la demande complète » et copie le texte.', 6000);
     setTimeout(() => { location.href = ia.url; }, ok ? 900 : 2500);
   }));
   $('#copier').addEventListener('click', async () => {
-    toast(await copier(d.prompt) ? 'Copié ! Colle-le dans ton IA.' : 'Copie impossible : copie le texte de « Voir la demande complète ».');
+    toast(await copier(d.prompt) ? 'Copié ! Colle-le dans ton IA.' : 'Copie impossible : copie le texte de « Voir la demande complète ».');
   });
   vue().querySelectorAll('[data-avis]').forEach(b => b.addEventListener('click', () => {
     const msg = `Avis Prof Maths CI : ${b.dataset.avis === 'oui' ? '👍 utilisable' : '👎 pas vraiment'}\n` +
@@ -264,10 +265,10 @@ function pageAide() {
     </ol>
     <h2>Bons réflexes</h2>
     <div class="astuces"><ul>
-      <li><b>Relis toujours</b> : l'IA peut se tromper dans un calcul. Demande-lui « Vérifie tous les calculs ».</li>
+      <li><b>Relis toujours</b> : l'IA peut se tromper dans un calcul. Demande-lui « Vérifie tous les calculs ».</li>
       <li><b>Quota gratuit</b> : les versions gratuites limitent le nombre de messages. Si tu es bloqué, essaie une autre IA.</li>
-      <li><b>Une demande = un document</b> : pour la séance suivante, reste dans la même conversation et demande « la séance suivante ».</li>
-      <li><b>Word</b> : demande « Mets ce document dans un fichier Word », ou copie le texte dans Word / WPS.</li>
+      <li><b>Une demande = un document</b> : pour la séance suivante, reste dans la même conversation et demande « la séance suivante ».</li>
+      <li><b>Word</b> : demande « Mets ce document dans un fichier Word », ou copie le texte dans Word / WPS.</li>
     </ul></div>
     <h2>Installer l'app</h2>
     <p>Dans Chrome : menu ⋮ → <b>Ajouter à l'écran d'accueil</b>. Elle fonctionne ensuite même sans connexion (seule l'IA a besoin d'Internet).</p>

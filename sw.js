@@ -1,6 +1,6 @@
 // Service worker : met l'app en cache pour qu'elle marche hors connexion.
 // Changer VERSION à chaque mise à jour des fichiers.
-const VERSION = 'pmci-v3';
+const VERSION = 'pmci-v4';
 const FICHIERS = [
   './', 'index.html', 'css/style.css', 'js/app.js', 'js/prompts.js',
   'data/lecons.json', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
