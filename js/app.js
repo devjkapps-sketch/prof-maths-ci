@@ -66,18 +66,22 @@ function pageAccueil() {
   vue().innerHTML = `
     <h1>Que veux-tu préparer ?</h1>
     <p class="intro">Maths 6e–3e, programme ivoirien. L'app prépare la demande, ton IA gratuite (Claude, ChatGPT ou Gemini) rédige le document.</p>
+    <a class="lien-aide-accueil" href="#/aide">▶ Nouveau ? <b>Comment ça marche</b> (1 minute)</a>
+    ${carteInstallation()}
     ${p ? '' : `<div class="bandeau">👋 Première visite ? <a href="#/profil">Renseigne ta classe</a> (effectif, matériel) pour des documents adaptés. Ou commence directement.</div>`}
     <div class="taches">${taches}</div>
-    ${installation.evenement && !lire('install.refus', false) ? `<div class="bandeau install">📲 <b>Garde l'app sous la main</b> : ajoute-la à l'écran d'accueil, comme une application. Elle marche aussi sans connexion.<div class="install-btns"><button class="btn" id="btn-installer">Ajouter</button><button class="btn secondaire" id="btn-plus-tard">Plus tard</button></div></div>` : ''}
     <a class="btn secondaire" href="#/aide">Comment ça marche ?</a>
     <p class="pied">Basé sur les programmes et la progression officiels (DPFC). Relis toujours le document produit par l'IA avant de l'utiliser en classe.</p>`;
   $('#btn-installer')?.addEventListener('click', async () => {
-    const ev = installation.evenement; installation.evenement = null;
+    const ev = installation.evenement;
+    if (!ev) { $('#install-manuel').hidden = false; $('#btn-installer').hidden = true; return; }
+    installation.evenement = null;
     ev.prompt();
-    await ev.userChoice.catch(() => null);
+    const choix = await ev.userChoice.catch(() => null);
+    if (choix && choix.outcome === 'accepted') ecrire('install.fait', true);
     route();
   });
-  $('#btn-plus-tard')?.addEventListener('click', () => { ecrire('install.refus', true); route(); });
+  $('#btn-plus-tard')?.addEventListener('click', () => { ecrire('install.plusTard', Date.now()); route(); });
 }
 
 /* ---------- Formulaire d'une tâche ---------- */
@@ -336,14 +340,28 @@ fetch('data/lecons.json')
   .then(d => { etat.donnees = d; route(); })
   .catch(() => { vue().innerHTML = '<h1>Chargement impossible</h1><p>Vérifie ta connexion puis recharge la page.</p>'; });
 
-/* Installation (PWA) : Chrome Android propose l'installation, on la garde pour un bouton discret */
+/* Installation (PWA) : carte bien visible en haut de l'accueil tant que l'app n'est pas installée.
+   Si Chrome propose l'installation, le bouton l'ouvre ; sinon il montre la marche à suivre. */
 const installation = { evenement: null };
+const enModeApp = () => window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+if (enModeApp()) ecrire('install.fait', true);
+function carteInstallation() {
+  if (enModeApp() || lire('install.fait', false)) return '';
+  const plusTard = lire('install.plusTard', 0);
+  if (plusTard && Date.now() - plusTard < 3 * 24 * 3600 * 1000) return ''; // revient après 3 jours
+  return `<div class="carte-install">
+      <div class="ci-titre">📲 Mets l'app sur ton écran d'accueil</div>
+      <p>Tu la retrouves en un geste, comme une vraie application, même sans connexion.</p>
+      <p id="install-manuel" class="ci-manuel" hidden>Dans Chrome : touche le menu <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b>, puis <b>Installer</b>.</p>
+      <div class="install-btns"><button class="btn" id="btn-installer">Ajouter à l'écran d'accueil</button><button class="btn secondaire" id="btn-plus-tard">Plus tard</button></div>
+    </div>`;
+}
 window.addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
   installation.evenement = e;
   if (!location.hash.replace(/^#\/?/, '')) route();
 });
-window.addEventListener('appinstalled', () => { installation.evenement = null; toast('App ajoutée à l\'écran d\'accueil ✅'); });
+window.addEventListener('appinstalled', () => { installation.evenement = null; ecrire('install.fait', true); if (!location.hash.replace(/^#\/?/, '')) route(); toast('App ajoutée à l\'écran d\'accueil ✅'); });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

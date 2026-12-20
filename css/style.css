@@ -132,8 +132,15 @@ textarea.prompt { font-size: 13px; min-height: 220px; color: var(--gris); }
 }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
 
-.bandeau.install { margin-top: 14px; }
-.install-btns { display: flex; gap: 8px; margin-top: 10px; }
-.install-btns .btn { flex: 1; margin: 0; padding: 10px; font-size: 15px; }
+.lien-aide { margin-right: 8px; }
+.lien-aide-accueil { display: block; margin: -6px 0 14px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1px solid var(--bord); color: var(--vert); text-decoration: none; font-size: 15px; }
+.carte-install { background: var(--vert); color: #fff; border-radius: 14px; padding: 14px; margin: 0 0 14px; }
+.carte-install .ci-titre { font-weight: 800; font-size: 17px; }
+.carte-install p { margin: 6px 0 0; font-size: 14px; opacity: .95; }
+.carte-install .ci-manuel { background: rgba(255,255,255,.15); border-radius: 8px; padding: 8px 10px; opacity: 1; }
+.install-btns { display: flex; gap: 8px; margin-top: 12px; }
+.install-btns .btn { margin: 0; padding: 10px; font-size: 15px; }
+.install-btns .btn:first-child { flex: 2; }
+.install-btns .btn.secondaire { flex: 1; background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
 ul.sources { padding-left: 20px; font-size: 14px; }
 ul.sources a { color: var(--vert); }
