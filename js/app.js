@@ -2,7 +2,7 @@
 
 // Numéro WhatsApp qui reçoit les avis (format international sans « + », ex. 2250700000000).
 // Vide : WhatsApp demande à l'utilisateur de choisir un contact.
-const WHATSAPP_NUMERO = '';
+const WHATSAPP_NUMERO = '2250788544370';
 
 const IAS = [
   { id: 'claude', nom: 'Claude', url: 'https://claude.ai/new' },
