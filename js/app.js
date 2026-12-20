@@ -324,7 +324,7 @@ function pageAide() {
       <li><a href="https://dpfc-ci.net/progressions/2024-2025/MATHS%20-%20Progressions%20du%20secondaire%202024-2025.pdf" target="_blank" rel="noopener">Progressions annuelles de mathématiques 2024-2025</a> (DPFC)</li>
       <li><a href="https://dpfc-ci.net/dpfc/programmes/maths/" target="_blank" rel="noopener">Programmes éducatifs et guides d'exécution 6e–3e</a> (DPFC, 2023)</li>
     </ul>
-    <p class="aide-champ">Le texte des programmes a été extrait des PDF officiels puis relu. Une erreur ? Signale-la avec le bouton 👎 après une préparation.</p>`;
+    <p class="aide-champ">Le texte des programmes a été extrait automatiquement des PDF officiels puis nettoyé : il peut rester des coquilles. Une erreur ? Signale-la avec le bouton 👎 après une préparation.</p>`;
 }
 
 /* ---------- Démarrage ---------- */
