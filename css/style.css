@@ -83,7 +83,10 @@ input:focus, select:focus, textarea:focus { outline: 3px solid #F6C89A; border-c
 
 details.programme { background: #fff; border: 1px solid var(--bord); border-radius: 10px; margin-top: 8px; }
 details.programme summary { padding: 10px 12px; cursor: pointer; color: var(--vert); font-weight: 700; font-size: 15px; }
-details.programme pre { margin: 0; padding: 0 12px 12px; white-space: pre-wrap; font-family: inherit; font-size: 14px; color: var(--gris); max-height: 320px; overflow: auto; }
+details.programme .prog { padding: 0 12px 12px; font-size: 14px; color: var(--gris); max-height: 360px; overflow: auto; }
+details.programme .prog p { margin: 8px 0 2px; color: var(--texte, #222); }
+details.programme .prog ul { margin: 0 0 4px; padding-left: 20px; }
+details.programme .prog li { margin: 2px 0; }
 
 .aide-champ { color: var(--gris); font-size: 14px; margin-top: 4px; }
 
@@ -128,3 +131,9 @@ textarea.prompt { font-size: 13px; min-height: 220px; color: var(--gris); }
   font-size: 15px; opacity: 0; pointer-events: none; transition: .25s; z-index: 20; text-align: center;
 }
 .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+
+.bandeau.install { margin-top: 14px; }
+.install-btns { display: flex; gap: 8px; margin-top: 10px; }
+.install-btns .btn { flex: 1; margin: 0; padding: 10px; font-size: 15px; }
+ul.sources { padding-left: 20px; font-size: 14px; }
+ul.sources a { color: var(--vert); }

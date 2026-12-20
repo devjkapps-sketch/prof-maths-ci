@@ -68,8 +68,16 @@ function pageAccueil() {
     <p class="intro">Maths 6e–3e, programme ivoirien. L'app prépare la demande, ton IA gratuite (Claude, ChatGPT ou Gemini) rédige le document.</p>
     ${p ? '' : `<div class="bandeau">👋 Première visite ? <a href="#/profil">Renseigne ta classe</a> (effectif, matériel) pour des documents adaptés. Ou commence directement.</div>`}
     <div class="taches">${taches}</div>
+    ${installation.evenement && !lire('install.refus', false) ? `<div class="bandeau install">📲 <b>Garde l'app sous la main</b> : ajoute-la à l'écran d'accueil, comme une application. Elle marche aussi sans connexion.<div class="install-btns"><button class="btn" id="btn-installer">Ajouter</button><button class="btn secondaire" id="btn-plus-tard">Plus tard</button></div></div>` : ''}
     <a class="btn secondaire" href="#/aide">Comment ça marche ?</a>
     <p class="pied">Basé sur les programmes et la progression officiels (DPFC). Relis toujours le document produit par l'IA avant de l'utiliser en classe.</p>`;
+  $('#btn-installer')?.addEventListener('click', async () => {
+    const ev = installation.evenement; installation.evenement = null;
+    ev.prompt();
+    await ev.userChoice.catch(() => null);
+    route();
+  });
+  $('#btn-plus-tard')?.addEventListener('click', () => { ecrire('install.refus', true); route(); });
 }
 
 /* ---------- Formulaire d'une tâche ---------- */
@@ -95,7 +103,7 @@ function pageTache(id) {
       </div>` : `
       <label for="lecon">Leçon</label>
       <select id="lecon">${optionsLecons}</select>
-      <details class="programme"><summary>Voir le programme officiel de la leçon</summary><pre id="apercu"></pre></details>`;
+      <details class="programme"><summary>Voir le programme officiel de la leçon</summary><div id="apercu" class="prog"></div></details>`;
 
     const champs = t.champs.map(c => {
       const val = lire(`champ.${t.id}.${c.id}`, c.defaut || '');
@@ -123,7 +131,7 @@ function pageTache(id) {
     }));
     const sel = $('#lecon');
     if (sel) {
-      const maj = () => { $('#apercu').textContent = lecons[+sel.value].habiletes_contenus || '—'; };
+      const maj = () => { $('#apercu').innerHTML = formaterProgramme(lecons[+sel.value].habiletes_contenus); };
       sel.addEventListener('change', () => { ecrire('lecon.' + etat.classe, +sel.value); maj(); });
       maj();
     }
@@ -167,6 +175,32 @@ const SUITES = {
 };
 function suiteIA(id) {
   return ['Mets ce document dans un fichier Word.', 'Vérifie tous les calculs et la cohérence des données, puis corrige les erreurs.', ...(SUITES[id] || [])];
+}
+
+/* Programme officiel lisible : chaque habileté (verbe) en gras, ses contenus en liste */
+function formaterProgramme(texte) {
+  if (!texte) return '<p>—</p>';
+  const blocs = [];
+  for (const brut of texte.split('\n')) {
+    const l = brut.trim();
+    if (!l) continue;
+    const dernier = blocs[blocs.length - 1];
+    if (/^[-◾]/.test(l)) {
+      const item = l.replace(/^[-◾]\s*/, '');
+      if (dernier && dernier.items) dernier.items.push(item); else blocs.push({ titre: '', items: [item] });
+    } else if (dernier && !/^[A-ZÀ-ÖÉÈÊ]/.test(l)) {
+      // suite de la ligne précédente (formule coupée par le PDF)
+      if (dernier.items && dernier.items.length) dernier.items[dernier.items.length - 1] += ' ' + l; else dernier.titre += ' ' + l;
+    } else {
+      blocs.push({ titre: l, items: [] });
+    }
+  }
+  return blocs.map(b => {
+    const [verbe, ...reste] = b.titre.split(' ');
+    const titre = b.titre ? `<p><b>${esc(verbe)}</b>${reste.length ? ' ' + esc(reste.join(' ')) : ''}</p>` : '';
+    const liste = b.items.length ? `<ul>${b.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>` : '';
+    return titre + liste;
+  }).join('');
 }
 
 /* ---------- Résultat ---------- */
@@ -265,6 +299,9 @@ function pageProfil() {
 function pageAide() {
   vue().innerHTML = `
     <h1>Comment ça marche ?</h1>
+    <h2>Avant de commencer</h2>
+    <p>Il te faut un compte gratuit sur au moins une IA. Le plus simple sur Android : <b>Gemini</b>, déjà lié à ton compte Google (celui du Play Store). Tu peux aussi installer <b>ChatGPT</b> ou <b>Claude</b> depuis le Play Store et créer un compte avec ton adresse Gmail. C'est gratuit, sans carte bancaire.</p>
+    <h2>Les étapes</h2>
     <ol class="etapes">
       <li>Choisis ce que tu veux préparer, la classe et la leçon.</li>
       <li>L'app écrit une demande précise, avec le programme officiel de la leçon (habiletés, contenus, consignes du guide).</li>
@@ -278,10 +315,16 @@ function pageAide() {
       <li><b>Une demande = un document</b> : pour la séance suivante, reste dans la même conversation et demande « la séance suivante ».</li>
       <li><b>Word</b> : demande « Mets ce document dans un fichier Word », ou copie le texte dans Word / WPS.</li>
     </ul></div>
+    <h2>Le bouton « Ma classe »</h2>
+    <p>Indique une fois ton effectif, la durée d'une séance, ta ville et le matériel disponible. L'app les ajoute à chaque demande : l'IA prévoit alors des groupes adaptés à ton effectif, minute les séances sur ta durée, choisit des exemples de ta région et n'utilise que le matériel que tu as.</p>
     <h2>Installer l'app</h2>
     <p>Dans Chrome : menu ⋮ → <b>Ajouter à l'écran d'accueil</b>. Elle fonctionne ensuite même sans connexion (seule l'IA a besoin d'Internet).</p>
     <h2>Sources</h2>
-    <p class="aide-champ">${esc(etat.donnees.meta.sources.progressions)}<br><br>${esc(etat.donnees.meta.sources.programmes)}<br><br>${esc(etat.donnees.meta.note)}</p>`;
+    <ul class="sources">
+      <li><a href="https://dpfc-ci.net/progressions/2024-2025/MATHS%20-%20Progressions%20du%20secondaire%202024-2025.pdf" target="_blank" rel="noopener">Progressions annuelles de mathématiques 2024-2025</a> (DPFC)</li>
+      <li><a href="https://dpfc-ci.net/dpfc/programmes/maths/" target="_blank" rel="noopener">Programmes éducatifs et guides d'exécution 6e–3e</a> (DPFC, 2023)</li>
+    </ul>
+    <p class="aide-champ">Le texte des programmes a été extrait des PDF officiels puis relu. Une erreur ? Signale-la avec le bouton 👎 après une préparation.</p>`;
 }
 
 /* ---------- Démarrage ---------- */
@@ -292,6 +335,15 @@ fetch('data/lecons.json')
   .then(r => r.json())
   .then(d => { etat.donnees = d; route(); })
   .catch(() => { vue().innerHTML = '<h1>Chargement impossible</h1><p>Vérifie ta connexion puis recharge la page.</p>'; });
+
+/* Installation (PWA) : Chrome Android propose l'installation, on la garde pour un bouton discret */
+const installation = { evenement: null };
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  installation.evenement = e;
+  if (!location.hash.replace(/^#\/?/, '')) route();
+});
+window.addEventListener('appinstalled', () => { installation.evenement = null; toast('App ajoutée à l\'écran d\'accueil ✅'); });
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
